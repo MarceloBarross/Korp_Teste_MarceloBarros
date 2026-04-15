@@ -31,6 +31,14 @@ public class NotaFiscalService
 
     public async Task<NotaFiscalResponseDTO> Criar(NotaFiscalRequestDTO dto)
     {
+        foreach (ItemNotaFiscalRequestDTO item in dto.Itens)
+        {
+            HttpResponseMessage response = await _httpClient.GetAsync($"api/produtos/{item.CodigoProduto}");
+
+            if (!response.IsSuccessStatusCode)
+                throw new Exception($"Produto com código {item.CodigoProduto} não encontrado no Estoque.");
+        }
+
         NotaFiscal nota = NotaFiscalMapper.ToEntity(dto);
         NotaFiscal criada = await _repository.Criar(nota);
         return NotaFiscalMapper.ToResponse(criada);
@@ -46,19 +54,59 @@ public class NotaFiscalService
         if (nota.Status != "Aberta")
             throw new Exception("Apenas notas com status Aberta podem ser impressas.");
 
+        List<ItemNotaFiscal> itensProcessados = new List<ItemNotaFiscal>();
+
         foreach (ItemNotaFiscal item in nota.Itens)
         {
-            HttpResponseMessage response = await _httpClient.PatchAsync(
-                $"/api/produtos/{item.CodigoProduto}/saldo?quantidade={item.Quantidade}",
-                null
-            );
+            string url = $"api/produtos/{item.CodigoProduto}/saldo?quantidade=-{item.Quantidade}";
 
-            if (!response.IsSuccessStatusCode)
-                throw new Exception($"Erro ao atualizar saldo do produto {item.CodigoProduto}.");
+            try
+            {
+                HttpResponseMessage response = await _httpClient.PatchAsync(url, null);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    string erro = await response.Content.ReadAsStringAsync();
+
+                    await ReverterSaldos(itensProcessados);
+
+                    throw new Exception($"Erro ao atualizar saldo do produto {item.CodigoProduto}: {erro}");
+                }
+
+                itensProcessados.Add(item);
+            }
+            catch (HttpRequestException)
+            {
+                await ReverterSaldos(itensProcessados);
+                throw new Exception("Serviço de Estoque indisponível. Tente novamente mais tarde.");
+            }
+            catch (Polly.CircuitBreaker.BrokenCircuitException)
+            {
+                await ReverterSaldos(itensProcessados);
+                throw new Exception("Serviço de Estoque temporariamente indisponível. Aguarde alguns instantes.");
+            }
         }
 
         nota.Status = "Fechada";
         NotaFiscal atualizada = await _repository.Atualizar(nota);
         return NotaFiscalMapper.ToResponse(atualizada);
+    }
+
+    private async Task ReverterSaldos(List<ItemNotaFiscal> itensProcessados)
+    {
+        foreach (ItemNotaFiscal item in itensProcessados)
+        {
+            string urlReversao = $"api/produtos/{item.CodigoProduto}/saldo?quantidade={item.Quantidade}";
+
+            try
+            {
+                await _httpClient.PatchAsync(urlReversao, null);
+                Console.WriteLine($"Saldo do produto {item.CodigoProduto} revertido com sucesso.");
+            }
+            catch (Exception)
+            {
+                Console.WriteLine($"Falha ao reverter saldo do produto {item.CodigoProduto}. Intervenção manual necessária.");
+            }
+        }
     }
 }
