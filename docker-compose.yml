@@ -1,0 +1,28 @@
+services:
+  db_estoque:
+    image: postgres:16
+    container_name: db_estoque
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: senha_estoque
+      POSTGRES_DB: korp_estoque
+    ports:
+      - "5433:5432"
+    volumes:
+      - estoque_data:/var/lib/postgresql/data
+
+  db_faturamento:
+    image: postgres:16
+    container_name: db_faturamento
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: senha_faturamento
+      POSTGRES_DB: korp_faturamento
+    ports:
+      - "5434:5432"
+    volumes:
+      - faturamento_data:/var/lib/postgresql/data  
+      
+volumes:
+  estoque_data:
+  faturamento_data:
