@@ -1,0 +1,62 @@
+
+
+:host {
+    display: block;
+    padding: 1.5rem;
+}
+
+.card {
+    background: var(--surface-card);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+}
+
+.card-header h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-color);
+    margin: 0;
+}
+
+:host ::ng-deep .col-codigo,
+:host ::ng-deep .col-acoes,
+:host ::ng-deep .col-saldo {
+    text-align: center !important;
+    width: 8rem;
+}
+
+:host ::ng-deep .col-descricao {
+    width: 1rem;
+    max-width: 4rem;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr > td,
+:host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+    vertical-align: middle;
+    padding: 0.75rem 1rem;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr:hover {
+    background: var(--surface-hover);
+    transition: background 0.2s;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-emptymessage td {
+    text-align: center;
+    color: var(--text-color-secondary);
+    padding: 2rem;
+}
+
+:host ::ng-deep .p-paginator {
+    border-top: 1px solid var(--surface-border);
+    padding: 0.75rem 0 0;
+    margin-top: 0.5rem;
+}

@@ -1,0 +1,181 @@
+<div class="card p-4 shadow-sm rounded-lg">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">Produtos</h2>
+        <p-button label="Novo Produto" icon="pi pi-plus" (onClick)="abrirDialog()"/>
+    </div>
+    <p-table
+        [value]="produtos"
+        [paginator]="true"
+        [rows]="10"
+        [rowsPerPageOptions]="[5, 10, 25]"
+        [loading]="carregando">
+
+        <ng-template #header>
+            <tr>
+                <th class="col-codigo">Código</th>
+                <th class="col-descricao">Descrição</th>
+                <th class="col-saldo">Saldo</th>
+                <th class="col-acoes"></th>
+            </tr>
+        </ng-template>
+
+        <ng-template #body let-produto>
+            <tr>
+                <td class="col-codigo">{{ produto.codigo }}</td>
+                <td class="col-descricao">{{ produto.descricao }}</td>
+                <td class="col-saldo">
+                    <p-tag
+                        [value]="produto.saldo.toString()"
+                        [severity]="produto.saldo < 10 ? 'danger' : 'success'">
+                    </p-tag>
+                </td>
+                <td class="col-acoes">
+                    <p-button
+                    label="Repor"
+                    severity="secondary"
+                    [text]="true"
+                    (onClick)="abrirDialogRepor(produto)"/>
+                </td>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="5">Nenhum produto encontrado.</td>
+            </tr>
+        </ng-template>
+    </p-table>
+
+<p-dialog
+    header="Repor Saldo"
+    [(visible)]="dialogReporVisivel"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    styleClass="w-full md:w-[28rem]">
+
+    <div class="flex flex-col gap-4 pt-2" *ngIf="produtoSelecionado">
+
+        <div class="flex flex-col gap-1">
+            <span class="text-sm text-color-secondary">Produto</span>
+            <span class="font-semibold">{{ produtoSelecionado.descricao }}</span>
+        </div>
+
+        <div class="flex flex-col gap-1">
+            <span class="text-sm text-color-secondary">Saldo atual</span>
+            <p-tag
+                [value]="produtoSelecionado.saldo.toString()"
+                [severity]="produtoSelecionado.saldo < 10 ? 'danger' : 'success'"/>
+        </div>
+
+        <div class="flex flex-col gap-1">
+            <label for="quantidade" class="font-medium text-sm">
+                Quantidade a repor <span class="text-red-500">*</span>
+            </label>
+            <p-inputNumber
+                id="quantidade"
+                [(ngModel)]="quantidadeRepor"
+                [min]="1"
+                [showButtons]="true"
+                buttonLayout="horizontal"
+                incrementButtonIcon="pi pi-plus"
+                decrementButtonIcon="pi pi-minus"
+                styleClass="w-full"
+                [class.ng-invalid]="submittedRepor && quantidadeRepor <= 0"
+                [class.ng-dirty]="submittedRepor && quantidadeRepor <= 0"/>
+            <small *ngIf="submittedRepor && quantidadeRepor <= 0" class="text-red-500">
+                Informe uma quantidade maior que zero.
+            </small>
+        </div>
+
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="flex justify-end gap-2">
+            <p-button
+                label="Cancelar"
+                severity="secondary"
+                [text]="true"
+                (onClick)="dialogReporVisivel = false"/>
+            <p-button
+                label="Repor"
+                icon="pi pi-check"
+                [loading]="repondoSaldo"
+                (onClick)="reporSaldo()"/>
+        </div>
+    </ng-template>
+</p-dialog>
+
+
+<p-dialog
+    header="Novo Produto"
+    [(visible)]="dialogVisivel"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [resizable]="false"
+    styleClass="w-full md:w-[32rem]">
+
+    <ng-template pTemplate="header">
+        <span class="text-xl font-semibold">Novo Produto</span>
+    </ng-template>
+
+    <div class="flex flex-col gap-4 pt-2">
+
+        <div class="flex flex-col gap-1">
+            <label for="descricao" class="font-medium text-sm">
+                Descrição <span class="text-red-500">*</span>
+            </label>
+            <input
+                id="descricao"
+                pInputText
+                [(ngModel)]="form.descricao"
+                placeholder="Ex: Caneta azul"
+                class="w-full"
+                [class.ng-invalid]="submitted && !form.descricao"
+                [class.ng-dirty]="submitted && !form.descricao"/>
+            <small *ngIf="submitted && !form.descricao" class="text-red-500">
+                Descrição é obrigatória.
+            </small>
+        </div>
+
+        <div class="flex flex-col gap-1">
+            <label for="saldo" class="font-medium text-sm">
+                Saldo Inicial <span class="text-red-500">*</span>
+            </label>
+            <p-inputNumber
+                id="saldo"
+                [(ngModel)]="form.saldo"
+                [min]="0"
+                [showButtons]="true"
+                buttonLayout="horizontal"
+                incrementButtonIcon="pi pi-plus"
+                decrementButtonIcon="pi pi-minus"
+                placeholder="0"
+                [class.ng-invalid]="submitted && form.saldo == null"
+                [class.ng-dirty]="submitted && form.saldo == null"/>
+            <small *ngIf="submitted && form.saldo == null" class="text-red-500">
+                Saldo é obrigatório.
+            </small>
+        </div>
+
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="flex justify-end gap-2">
+            <p-button
+                label="Cancelar"
+                severity="secondary"
+                [text]="true"
+                (onClick)="fecharDialog()"/>
+            <p-button
+                label="Salvar"
+                icon="pi pi-check"
+                [loading]="salvando"
+                (onClick)="salvar()"/>
+        </div>
+    </ng-template>
+
+</p-dialog>
+
+</div>

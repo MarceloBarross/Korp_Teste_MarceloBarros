@@ -1,0 +1,13 @@
+<div class="card">
+            <p-toolbar [style]="{ 'border-radius': '3rem', padding: '1rem 1rem 1rem 1.5rem' }">
+              <ng-template #start></ng-template>
+                <ng-template #center>
+                    <div class="flex items-center gap-2">
+                        <a routerLink="/estoque"><p-button label="Produtos" text plain /></a>
+                        <a routerLink="/faturamento"><p-button label="Notas" text plain /></a>
+                    </div>
+                </ng-template>
+              <ng-template #end></ng-template>
+            </p-toolbar>
+        </div>
+<router-outlet></router-outlet>
