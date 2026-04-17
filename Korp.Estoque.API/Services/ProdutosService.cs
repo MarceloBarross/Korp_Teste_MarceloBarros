@@ -2,6 +2,7 @@ using Korp.Estoque.API.DTOs;
 using Korp.Estoque.API.Mappers;
 using Korp.Estoque.API.Models;
 using Korp.Estoque.API.Repositories;
+using Korp.Estoque.API.Exceptions;
 
 namespace Korp.Estoque.API.Service;
 
@@ -23,7 +24,7 @@ public class ProdutosService
     public async Task<ProdutoResponseDTO?> BuscarPorCodigo(int codigo)
     {
         Produto? produto = await _repository.BuscarPorCodigo(codigo);
-        if (produto == null) return null;
+        if (produto == null) throw new NotFoundException("Produto não encontrado.");
         return ProdutoMapper.ToResponse(produto);
     }
 
@@ -38,10 +39,10 @@ public class ProdutosService
     {
         Produto? produto = await _repository.BuscarPorCodigo(codigo);
 
-        if (produto == null) return false;
+        if (produto == null) throw new NotFoundException("Produto não encontrado.");
 
         if (quantidade < 0 && produto.Saldo < Math.Abs(quantidade))
-            throw new Exception("Saldo insuficiente.");
+            throw new SaldoInsufucienteException("Saldo insuficiente.");
 
         produto.Saldo += quantidade;
         Produto atualizado = await _repository.Atualizar(produto);

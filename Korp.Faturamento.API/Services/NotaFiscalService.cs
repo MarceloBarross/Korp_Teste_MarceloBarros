@@ -2,6 +2,7 @@ using Korp.Faturamento.API.DTOs;
 using Korp.Faturamento.API.Mappers;
 using Korp.Faturamento.API.Models;
 using Korp.Faturamento.API.Repositories;
+using Korp.Faturamento.API.Exceptions;
 
 namespace Korp.Faturamento.API.Service;
 
@@ -25,7 +26,7 @@ public class NotaFiscalService
     public async Task<NotaFiscalResponseDTO?> BuscarPorNumero(int numero)
     {
         NotaFiscal? nota = await _repository.BuscarPorNumero(numero);
-        if (nota == null) return null;
+        if (nota == null) throw new NotFoundException("Nota fiscal não encontrada.");
         return NotaFiscalMapper.ToResponse(nota);
     }
 
@@ -36,7 +37,7 @@ public class NotaFiscalService
             HttpResponseMessage response = await _httpClient.GetAsync($"api/produtos/{item.CodigoProduto}");
 
             if (!response.IsSuccessStatusCode)
-                throw new Exception($"Produto com código {item.CodigoProduto} não encontrado no Estoque.");
+                throw new NotFoundException($"Produto com código {item.CodigoProduto} não encontrado no Estoque.");
         }
 
         NotaFiscal nota = NotaFiscalMapper.ToEntity(dto);
@@ -49,10 +50,10 @@ public class NotaFiscalService
         NotaFiscal? nota = await _repository.BuscarPorNumero(numero);
 
         if (nota == null)
-            throw new Exception("Nota fiscal não encontrada.");
+            throw new NotFoundException("Nota fiscal não encontrada.");
 
         if (nota.Status != "Aberta")
-            throw new Exception("Apenas notas com status Aberta podem ser impressas.");
+            throw new NotaAbertaException("Apenas notas com status Aberta podem ser impressas.");
 
         List<ItemNotaFiscal> itensProcessados = new List<ItemNotaFiscal>();
 
@@ -70,7 +71,7 @@ public class NotaFiscalService
 
                     await ReverterSaldos(itensProcessados);
 
-                    throw new Exception($"Erro ao atualizar saldo do produto {item.CodigoProduto}: {erro}");
+                    throw new ErroSaldoProdutoException($"Erro ao atualizar saldo do produto {item.CodigoProduto}: {erro}");
                 }
 
                 itensProcessados.Add(item);
@@ -78,12 +79,12 @@ public class NotaFiscalService
             catch (HttpRequestException)
             {
                 await ReverterSaldos(itensProcessados);
-                throw new Exception("Serviço de Estoque indisponível. Tente novamente mais tarde.");
+                throw new ServicoIndisponivelException("Serviço de Estoque indisponível. Tente novamente mais tarde.");
             }
             catch (Polly.CircuitBreaker.BrokenCircuitException)
             {
                 await ReverterSaldos(itensProcessados);
-                throw new Exception("Serviço de Estoque temporariamente indisponível. Aguarde alguns instantes.");
+                throw new ServicoIndisponivelException("Serviço de Estoque temporariamente indisponível. Aguarde alguns instantes.");
             }
         }
 

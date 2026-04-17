@@ -27,9 +27,6 @@ public class ProdutosController : ControllerBase
     {
         var produto = await _service.BuscarPorCodigo(codigo);
 
-        if (produto == null)
-            return NotFound("Produto não encontrado.");
-
         return Ok(produto);
     }
 
@@ -44,9 +41,6 @@ public class ProdutosController : ControllerBase
     public async Task<IActionResult> AtualizarSaldo(int codigo, decimal quantidade)
     {
         var atualizado = await _service.AtualizarSaldo(codigo, quantidade);
-
-        if (!atualizado)
-            return NotFound("Produto não encontrado.");
 
         return NoContent();
     }

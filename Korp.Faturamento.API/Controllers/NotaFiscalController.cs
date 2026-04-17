@@ -26,10 +26,6 @@ public class NotaFiscalController : ControllerBase
     public async Task<IActionResult> BuscarPorNumero(int numero)
     {
         NotaFiscalResponseDTO? nota = await _service.BuscarPorNumero(numero);
-
-        if (nota == null)
-            return NotFound("Nota fiscal não encontrada.");
-
         return Ok(nota);
     }
 
@@ -42,15 +38,8 @@ public class NotaFiscalController : ControllerBase
 
     [HttpPatch("{numero}/imprimir")]
     public async Task<IActionResult> Imprimir(int numero)
-    {
-        try
-        {
-            NotaFiscalResponseDTO nota = await _service.Imprimir(numero);
-            return Ok(nota);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
+    {    
+        NotaFiscalResponseDTO nota = await _service.Imprimir(numero);
+        return Ok(nota);
     }
 }
